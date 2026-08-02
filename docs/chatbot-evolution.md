@@ -19,8 +19,7 @@ python3 rule_based.py
 
 ### How to evaluate it?
 ```
-cd chatbot
-python3 -m evaluate.evaluate_v01
+python3 -m chatbot.evaluate.evaluate_v01
 ```
 
 ### Results

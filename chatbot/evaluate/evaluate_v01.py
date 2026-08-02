@@ -1,12 +1,5 @@
 """ Measures How often the V.0.1 gives the right answer"""
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
-from rule_based import RuleBasedEngine
-
-
+from chatbot.rule_based import RuleBasedEngine
 
 GREETING = "Hi! I'm your AI personal assistant."
 TIME = "I can't tell time yet."
