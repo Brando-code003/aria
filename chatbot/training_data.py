@@ -351,4 +351,383 @@ TRAINING_DATA = [
     ("thank you see you later", "goodbye"),
     ("I hope to speak with you again", "goodbye"),
     ("until we speak again", "goodbye"),
+
+
+    # ============================================================
+    # OPEN_APPLICATION
+    # ============================================================
+
+    # Direct commands
+    ("open chrome", "open_application"),
+    ("open safari", "open_application"),
+    ("launch spotify", "open_application"),
+    ("start terminal", "open_application"),
+    ("open notes", "open_application"),
+    ("launch photoshop", "open_application"),
+    ("open calculator", "open_application"),
+    ("start the calculator app", "open_application"),
+    ("open messages", "open_application"),
+    ("launch discord", "open_application"),
+    ("open whatsapp", "open_application"),
+    ("open telegram", "open_application"),
+    ("open outlook", "open_application"),
+    ("open excel", "open_application"),
+    ("open word", "open_application"),
+    ("open powerpoint", "open_application"),
+    ("open keynote", "open_application"),
+    ("open pages", "open_application"),
+    ("open numbers", "open_application"),
+    ("open textedit", "open_application"),
+    ("open activity monitor", "open_application"),
+    ("open the app store", "open_application"),
+
+    # Casual
+    ("can you open chrome for me", "open_application"),
+    ("fire up spotify", "open_application"),
+    ("pull up safari", "open_application"),
+    ("get terminal open", "open_application"),
+    ("open up notes real quick", "open_application"),
+
+    # Polite / formal
+    ("could you open safari please", "open_application"),
+    ("would you mind launching spotify", "open_application"),
+    ("please open the calculator", "open_application"),
+    ("can you start terminal for me", "open_application"),
+    ("I'd like you to open notes", "open_application"),
+
+    # More action verbs
+("run chrome", "open_application"),
+("boot up photoshop", "open_application"),
+("pull up the calculator", "open_application"),
+("bring up terminal", "open_application"),
+("start up spotify", "open_application"),
+("fire up discord", "open_application"),
+("get chrome going", "open_application"),
+("kick off safari", "open_application"),
+
+# Questions
+("can you open spotify", "open_application"),
+("could you launch chrome", "open_application"),
+("would you open the calculator", "open_application"),
+("can you get terminal running", "open_application"),
+("could you start discord for me", "open_application"),
+("is it possible to open photoshop", "open_application"),
+
+# Different apps, for vocabulary variety
+("open firefox", "open_application"),
+("launch vscode", "open_application"),
+("open the calendar app", "open_application"),
+("start mail", "open_application"),
+("open slack", "open_application"),
+("launch zoom", "open_application"),
+("open finder", "open_application"),
+("start facetime", "open_application"),
+("open system preferences", "open_application"),
+("launch xcode", "open_application"),
+("open preview", "open_application"),
+("start music", "open_application"),
+
+# Short / slang
+("open chrome pls", "open_application"),
+("spotify now", "open_application"),
+("yo open safari", "open_application"),
+("hey launch terminal", "open_application"),
+("terminal please", "open_application"),
+("chrome now please", "open_application"),
+
+# Repeat / again
+("open chrome again", "open_application"),
+("launch spotify back up", "open_application"),
+("open safari one more time", "open_application"),
+("start terminal again", "open_application"),
+
+
+
+# ============================================================
+# OPEN_WEBSITE
+# ============================================================
+
+# Direct commands
+("open youtube", "open_website"),
+("open google", "open_website"),
+("open gmail", "open_website"),
+("open github", "open_website"),
+("open netflix", "open_website"),
+("open reddit", "open_website"),
+("open amazon", "open_website"),
+("open wikipedia", "open_website"),
+("open twitter", "open_website"),
+("open instagram", "open_website"),
+
+# Casual
+("can you open youtube for me", "open_website"),
+("pull up google", "open_website"),
+("get gmail open", "open_website"),
+("open up netflix real quick", "open_website"),
+("fire up reddit", "open_website"),
+
+# Polite / formal
+("could you open youtube please", "open_website"),
+("would you mind opening gmail", "open_website"),
+("please open github", "open_website"),
+("can you open netflix for me", "open_website"),
+("I'd like you to open amazon", "open_website"),
+
+# More action verbs
+("launch youtube", "open_website"),
+("pull up github", "open_website"),
+("bring up gmail", "open_website"),
+("go to youtube", "open_website"),
+("take me to google", "open_website"),
+("navigate to reddit", "open_website"),
+("head to amazon", "open_website"),
+
+# Questions
+("can you open google", "open_website"),
+("could you launch youtube", "open_website"),
+("would you open gmail", "open_website"),
+("can you take me to github", "open_website"),
+("could you go to netflix", "open_website"),
+
+# Different sites, for vocabulary variety
+("open linkedin", "open_website"),
+("open facebook", "open_website"),
+("open spotify web", "open_website"),
+("open notion", "open_website"),
+("open maps", "open_website"),
+("open google maps", "open_website"),
+("open twitch", "open_website"),
+("open pinterest", "open_website"),
+
+# Short / slang
+("youtube pls", "open_website"),
+("google now", "open_website"),
+("yo open reddit", "open_website"),
+("hey open gmail", "open_website"),
+("github please", "open_website"),
+
+# Repeat / again
+("open youtube again", "open_website"),
+("open gmail one more time", "open_website"),
+("go back to reddit", "open_website"),
+
+
+# ============================================================
+# SEARCH_FILE
+# ============================================================
+
+# Direct commands
+("search for my resume", "search_file"),
+("find the report", "search_file"),
+("look for budget.xlsx", "search_file"),
+("find my photos", "search_file"),
+("search for invoice.pdf", "search_file"),
+("find the presentation", "search_file"),
+("look for notes.txt", "search_file"),
+("find my downloads", "search_file"),
+("search for the contract", "search_file"),
+("find that spreadsheet", "search_file"),
+
+# Casual
+("can you find my resume", "search_file"),
+("dig up that report", "search_file"),
+("pull up the invoice", "search_file"),
+("track down my photos", "search_file"),
+("hunt down that file", "search_file"),
+
+# Polite / formal
+("could you find my resume please", "search_file"),
+("would you mind searching for the report", "search_file"),
+("please look for budget.xlsx", "search_file"),
+("can you find that file for me", "search_file"),
+("I'd like you to search for the contract", "search_file"),
+
+# More action verbs
+("locate my resume", "search_file"),
+("search my documents for the report", "search_file"),
+("look through my files for the invoice", "search_file"),
+("go find that presentation", "search_file"),
+("track my photos down", "search_file"),
+
+# Questions
+("can you search for my resume", "search_file"),
+("could you find the report", "search_file"),
+("would you look for budget.xlsx", "search_file"),
+("can you locate my photos", "search_file"),
+("could you find that spreadsheet", "search_file"),
+
+# Different file types, for vocabulary variety
+("find the pdf", "search_file"),
+("search for that word document", "search_file"),
+("find my screenshots", "search_file"),
+("look for the zip file", "search_file"),
+("find the powerpoint", "search_file"),
+("search for the csv", "search_file"),
+("find my music file", "search_file"),
+("look for the video", "search_file"),
+
+# Short / slang
+("find resume pls", "search_file"),
+("report now", "search_file"),
+("yo find that file", "search_file"),
+("hey search for invoice", "search_file"),
+("resume please", "search_file"),
+
+# Repeat / again
+("find my resume again", "search_file"),
+("search for the report one more time", "search_file"),
+("look for that file again", "search_file"),
+
+# Indirect / contextual
+("I need to check my email", "open_website"),
+("I want to check reddit", "open_website"),
+("let's watch something on youtube", "open_website"),
+("I need to check my facebook notifications", "open_website"),
+("time to check linkedin", "open_website"),
+("I should check my email", "open_website"),
+
+# Browser tab phrasing
+("open a new tab for youtube", "open_website"),
+("open a tab with gmail", "open_website"),
+("pull up a tab for reddit", "open_website"),
+("open a browser tab for github", "open_website"),
+
+# More sites, for vocabulary variety
+("open hulu", "open_website"),
+("open disney plus", "open_website"),
+("open ebay", "open_website"),
+("open imdb", "open_website"),
+("open dropbox", "open_website"),
+("open google drive", "open_website"),
+("open whatsapp web", "open_website"),
+("open canva", "open_website"),
+("open craigslist", "open_website"),
+("open telegram web", "open_website"),
+
+# More casual
+("yo pull up youtube", "open_website"),
+("gimme gmail", "open_website"),
+("lemme see reddit", "open_website"),
+("hop on youtube", "open_website"),
+("jump on reddit", "open_website"),
+("hit up github", "open_website"),
+
+# More polite/questions
+("would you be able to open gmail", "open_website"),
+("do you mind opening youtube", "open_website"),
+("is it okay if you open reddit", "open_website"),
+("can you check github for me", "open_website"),
+("could you pull up my email", "open_website"),
+
+# More direct, different phrasing
+("show me youtube", "open_website"),
+("get me to gmail", "open_website"),
+("pull reddit up", "open_website"),
+("bring up github", "open_website"),
+("switch to netflix", "open_website"),
+
+# Indirect / contextual
+("I can't find my resume", "search_file"),
+("I'm missing the report", "search_file"),
+("where did I put budget.xlsx", "search_file"),
+("I lost track of that presentation", "search_file"),
+("I can't locate the invoice", "search_file"),
+("where is that file", "search_file"),
+("I don't know where I saved the contract", "search_file"),
+
+# Location-specific
+("check my desktop for the report", "search_file"),
+("look in downloads for the pdf", "search_file"),
+("search my documents folder for the invoice", "search_file"),
+("check my desktop for photos", "search_file"),
+("look in my downloads folder", "search_file"),
+
+# More file names/types, for vocabulary variety
+("find project.docx", "search_file"),
+("search for notes.md", "search_file"),
+("find contract.pdf", "search_file"),
+("look for photo.jpg", "search_file"),
+("find the backup.zip", "search_file"),
+("search for essay.docx", "search_file"),
+("find timesheet.xlsx", "search_file"),
+("look for the audio file", "search_file"),
+("find the text file", "search_file"),
+
+# More casual verbs
+("scout for my resume", "search_file"),
+("root around for the report", "search_file"),
+("check for that invoice", "search_file"),
+("go dig up the contract", "search_file"),
+
+# More polite/questions
+("would you be able to find the report", "search_file"),
+("do you mind searching for my resume", "search_file"),
+("is it possible to find that file", "search_file"),
+("can you check for the invoice", "search_file"),
+("could you locate the presentation", "search_file"),
+
+# More direct, different phrasing
+("show me the report", "search_file"),
+("get me the invoice", "search_file"),
+("pull up my resume", "search_file"),
+("bring up the contract", "search_file"),
+
+# ============================================================
+# SYSTEM_INFORMATION
+# ============================================================
+
+# Direct commands
+("check my battery", "system_information"),
+("check my storage", "system_information"),
+("check my memory usage", "system_information"),
+("check my cpu usage", "system_information"),
+("check disk space", "system_information"),
+("check my ip address", "system_information"),
+("what's my battery percentage", "system_information"),
+("how much storage do I have left", "system_information"),
+("what OS am I running", "system_information"),
+("tell me my system specs", "system_information"),
+
+# Casual
+("how's my battery looking", "system_information"),
+("how much space do I have left", "system_information"),
+("what's my ram at", "system_information"),
+("how full is my storage", "system_information"),
+("what's my battery at", "system_information"),
+
+# Polite / formal
+("could you check my battery please", "system_information"),
+("would you mind checking my storage", "system_information"),
+("please check my memory usage", "system_information"),
+("can you tell me my system specs", "system_information"),
+("I'd like to know my cpu usage", "system_information"),
+
+# More action verbs / questions
+("can you check my battery", "system_information"),
+("could you check my storage", "system_information"),
+("would you check my ram usage", "system_information"),
+("can you tell me how much storage I have", "system_information"),
+("could you show me my system info", "system_information"),
+("show me my battery level", "system_information"),
+("show me my storage", "system_information"),
+("show me my cpu usage", "system_information"),
+
+# Different info types, for vocabulary variety
+("how much ram do I have", "system_information"),
+("what's my disk usage", "system_information"),
+("what version of the os am I on", "system_information"),
+("how many gigabytes do I have free", "system_information"),
+("what's my network status", "system_information"),
+("how's my wifi connection", "system_information"),
+("what's my processor doing", "system_information"),
+("how much battery is left", "system_information"),
+
+# Short / slang
+("battery check", "system_information"),
+("storage pls", "system_information"),
+("yo check my battery", "system_information"),
+("hey what's my storage at", "system_information"),
+("ram check", "system_information"),
+
+
 ]

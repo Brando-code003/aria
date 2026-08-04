@@ -33,7 +33,9 @@ Single-keyword matching doesn't generalize to natural phrasing. To recognize int
 ### Description
 V2 replaces substring matching with a trained numeric classifier: `IntentClassifierEngine` in `chatbot/chat_engine.py`. A message is converted into a word-count vector by `BagOfWords` (`chatbot/vectorizer.py`), then scored by one `LogisticRegression` binary classifier per intent (`chatbot/logistic_regression.py`), trained by gradient descent on `chatbot/training_data.py`. The intent with the highest predicted probability wins, unless every score is below a confidence threshold (`0.5` by default), in which case it falls back to the same `"I don't understand that yet."` as V1.
 
-Unlike V1, nothing here is hand-written per phrasing — the weights are learned from labelled examples (289 phrases across `greeting`, `time`, `goodbye` in `training_data.py`), so it can in principle generalize to wording it never saw during training, as long as the vocabulary overlaps with what it learned from.
+Unlike V1, nothing here is hand-written per phrasing — the weights are learned from labelled examples (562 phrases across 7 intents in `training_data.py`: `greeting`, `time`, `goodbye`, `open_application`, `open_website`, `search_file`, `system_information`), so it can in principle generalize to wording it never saw during training, as long as the vocabulary overlaps with what it learned from.
+
+The 4 new ones (`open_application`, `open_website`, `search_file`, `system_information`) recognize workspace-related requests — "open chrome," "search for my resume," "check my battery" — but only as intent *recognition*. Nothing here actually opens an app, searches a file, or reads system stats yet; that's deliberately separate, later work (Phase 3: tools), so language understanding doesn't get tangled up with operating-system logic.
 
 Full derivation of the math (sigmoid, binary cross-entropy, the gradient descent update rule, a worked numeric example) is in [learning-journal.md](learning-journal.md).
 
@@ -41,7 +43,7 @@ Full derivation of the math (sigmoid, binary cross-entropy, the gradient descent
 - `chatbot/vectorizer.py` — `BagOfWords`: learns a vocabulary from training phrases, turns any sentence into a count vector over it.
 - `chatbot/math_utils.py` — `sigmoid` and `binary_cross_entropy`, the two math primitives logistic regression is built from.
 - `chatbot/logistic_regression.py` — `LogisticRegression`: a binary classifier trained by gradient descent (`fit`), predicting a probability (`predict_proba`).
-- `chatbot/training_data.py` — `TRAINING_DATA`: 289 hand-labelled `(phrase, intent)` pairs across the three intents (90 greeting, 97 time, 102 goodbye).
+- `chatbot/training_data.py` — `TRAINING_DATA`: 562 hand-labelled `(phrase, intent)` pairs across 7 intents (90 greeting, 97 time, 102 goodbye, 68 open_application, 84 open_website, 80 search_file, 41 system_information).
 - `chatbot/responses.py` — `RESPONSES`: several varied reply phrasings per intent (instead of one fixed string), so replies don't repeat verbatim; the `time` entries use a `{time}` placeholder filled in with the real current time.
 - `chatbot/chat_engine.py` — `IntentClassifierEngine`: wires the vectorizer and one `LogisticRegression` per intent together. `predict_intent(message)` returns the winning intent (or `None` below the confidence threshold); `respond(message)` calls that, then picks a random reply from `RESPONSES` and fills in `{time}`. Plus an interactive CLI loop.
 - `chatbot/train_test_split.py` — `split()` and `split_by_intent()`: a stratified 80/20 split, seeded for reproducibility. `split_by_intent` divides each intent's examples separately (not the pooled 289) so every intent is represented in both the practice and quiz piles, and combines the three per-intent splits into one practice set and one quiz set.
@@ -58,14 +60,20 @@ python3 -m chatbot.evaluate.evaluate_v02
 ```
 
 ### Results
-**54/57 (≈95%)** on a held-out set of phrases the model never trained on.
+**100/110 (≈91%)** on a held-out set of phrases the model never trained on, across 7 intents.
 
-First attempt scored 20/20 (100%), reusing the same 20 hand-typed phrases V1 was evaluated on. That number turned out to be meaningless: checking programmatically, 10 of those 20 phrases were byte-for-byte identical to phrases already in `TRAINING_DATA`, and the other 10 differed only by trailing punctuation or one extra word — effectively zero genuine overlap with unseen phrasing. A classifier trained to near-zero loss on its own test set will score close to 100% almost by construction; the number was measuring memorization, not generalization.
+First attempt (3 intents) scored 20/20 (100%), reusing the same 20 hand-typed phrases V1 was evaluated on. That number turned out to be meaningless: checking programmatically, 10 of those 20 phrases were byte-for-byte identical to phrases already in `TRAINING_DATA`, and the other 10 differed only by trailing punctuation or one extra word — effectively zero genuine overlap with unseen phrasing. A classifier trained to near-zero loss on its own test set will score close to 100% almost by construction; the number was measuring memorization, not generalization.
 
-Fixed by building `chatbot/train_test_split.py`: before training, 20% of each intent's examples (chosen with a fixed seed, so the split is reproducible) are held out entirely and never shown to `fit()`. `evaluate_v02.py` now trains only on the 232-example practice pile and checks `predict_intent` against the 57-example quiz pile — verified to have zero overlap with the practice pile. The real number, 54/57, is lower than the fake 100% but is the first trustworthy accuracy V2 has had.
+Fixed by building `chatbot/train_test_split.py`: before training, 20% of each intent's examples (chosen with a fixed seed, so the split is reproducible) are held out entirely and never shown to `fit()`. With the original 3 intents this gave **54/57 (≈95%)** — the first trustworthy accuracy V2 had.
 
-Three concrete failures on the held-out set: `"I need to leave"` and `"how have you been"` both scored below the confidence threshold and returned `None`; `"evening"` was misclassified as `goodbye` instead of `greeting`.
+Expanded from 3 intents to 7 (`open_application`, `open_website`, `search_file`, `system_information` added), 289 → 562 examples. Accuracy on the honest held-out split moved to **100/110 (≈91%)** — a reasonable dip given more classes to distinguish, with the same representation (bag-of-words) doing more work.
+
+Two concrete data-quality bugs found and fixed while adding the new intents, both worth remembering: (1) the word `"messages"` had been used in an `open_website` training example (`"check my messages on facebook"`) *and* was the expected answer for an `open_application` example (`"open messages"`) — the model had genuinely learned that word as evidence for the wrong intent, not just ambiguity. Reworded the `open_website` example to remove the collision. (2) `open_application`'s training data used varied verbs (`launch`, `start`, `run`) while `open_website` leaned heavily on `"open"` — 34 of 84 `open_website` examples start with `"open"` vs. only 15 of 56 `open_application` examples. That imbalance made `"open"` alone a stronger learned signal for `open_website`, biasing ambiguous `"open X"` cases toward the wrong intent when `X` wasn't a recognized word. Added more `"open [app]"` examples to `open_application` to balance the ratio.
+
+Also verified directly (not assumed) that the per-intent split is fully reproducible regardless of what else is in the dataset: running `split_by_intent` on `greeting`'s data alone vs. as part of the full 7-intent dataset produced byte-identical quiz sets. Confirmed that shifts in *which* held-out phrases fail between runs come from the model being retrained with more competing classes, not from the split itself changing.
 
 ### Lessons learned
 Turning text into numbers (bag-of-words) unlocks training — a model can be *fit* to labelled examples instead of hand-written rule by rule. Getting a real accuracy number required two separate fixes: separating "what does the model think this message means" (`predict_intent`) from "what text should I actually say" (`respond`), since reply randomness makes exact-text comparison useless — and, more importantly, actually holding data out of training instead of testing on phrases the model had already memorized. A high accuracy number is only meaningful if the test data was genuinely unseen; "20/20" without checking for that turned out to be worth nothing.
+
+Expanding intents also showed that hand-written training data can silently sabotage itself — reusing a word under the wrong label, or unevenly distributing verbs across intents, both look harmless while writing the data but directly bias what the model learns. Worth checking for this kind of collision explicitly, not just trusting that "more examples" always helps.
 

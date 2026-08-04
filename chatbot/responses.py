@@ -130,4 +130,56 @@ RESPONSES: dict[str, list[str]] = {
         "Catch you soon!",
         "See ya!",
     ],
+
+    # ============================================================
+    # OPEN_APPLICATION RESPONSES
+    # ============================================================
+    "open_application": [
+        "Opening that for you.",
+        "Sure, launching it now.",
+        "On it.",
+        "Got it, opening now.",
+        "Launching that for you now.",
+        "Sure thing, opening it up.",
+        "One moment, opening it now.",
+    ],
+
+    # ============================================================
+    # OPEN_WEBSITE RESPONSES
+    # ============================================================
+    "open_website": [
+        "Opening that site for you.",
+        "Sure, pulling that up now.",
+        "On it.",
+        "Got it, opening that now.",
+        "Loading that up for you.",
+        "Sure thing, opening it now.",
+        "One moment, pulling that up.",
+    ],
+
+    # ============================================================
+    # SEARCH_FILE RESPONSES
+    # ============================================================
+    "search_file": [
+        "Searching for that now.",
+        "Sure, looking for it.",
+        "On it, searching now.",
+        "Let me find that for you.",
+        "Looking through your files now.",
+        "Sure thing, searching now.",
+        "One moment, looking for it.",
+    ],
+
+    # ============================================================
+    # SYSTEM_INFORMATION RESPONSES
+    # ============================================================
+    "system_information": [
+        "Checking that now.",
+        "Sure, let me check.",
+        "On it, checking now.",
+        "Let me pull that up for you.",
+        "One moment, checking now.",
+        "Sure thing, checking that.",
+        "Let me check that for you.",
+    ],
 }

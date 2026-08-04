@@ -16,4 +16,5 @@ def binary_cross_entropy(y_true: float, y_pred: float) -> float:
     L = - (y_true * math.log(y_pred) + (1 - y_true) * math.log(1 - y_pred))
     return L
 
-print(binary_cross_entropy(1 ,0.9))
+if __name__ == "__main__":
+    print(binary_cross_entropy(1, 0.5))
