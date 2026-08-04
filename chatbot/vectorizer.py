@@ -1,5 +1,5 @@
 """ Convert text into numeric using bag-of-words-representation """
-
+import string
 class BagOfWords:
     """Maps text to count vectors over a fixed vocabulary."""
 
@@ -35,5 +35,6 @@ class BagOfWords:
     @staticmethod
     def _tokenize(text: str) -> list[str]:
         """Split raw text into lowercase words"""
-        return text.lower().strip().split()
+        words = text.lower().strip().split()
+        return [word.strip(string.punctuation) for word in words]
 

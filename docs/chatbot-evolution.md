@@ -40,7 +40,7 @@ The 4 new ones (`open_application`, `open_website`, `search_file`, `system_infor
 Full derivation of the math (sigmoid, binary cross-entropy, the gradient descent update rule, a worked numeric example) is in [learning-journal.md](learning-journal.md).
 
 ### Files
-- `chatbot/vectorizer.py` — `BagOfWords`: learns a vocabulary from training phrases, turns any sentence into a count vector over it.
+- `chatbot/vectorizer.py` — `BagOfWords`: learns a vocabulary from training phrases, turns any sentence into a count vector over it. `_tokenize` strips punctuation off each word's edges (not the middle, so contractions like `"don't"` stay intact) so `"time?"` and `"time"` share one vocabulary slot instead of two.
 - `chatbot/math_utils.py` — `sigmoid` and `binary_cross_entropy`, the two math primitives logistic regression is built from.
 - `chatbot/logistic_regression.py` — `LogisticRegression`: a binary classifier trained by gradient descent (`fit`), predicting a probability (`predict_proba`).
 - `chatbot/training_data.py` — `TRAINING_DATA`: 562 hand-labelled `(phrase, intent)` pairs across 7 intents (90 greeting, 97 time, 102 goodbye, 68 open_application, 84 open_website, 80 search_file, 41 system_information).
@@ -48,6 +48,7 @@ Full derivation of the math (sigmoid, binary cross-entropy, the gradient descent
 - `chatbot/chat_engine.py` — `IntentClassifierEngine`: wires the vectorizer and one `LogisticRegression` per intent together. `predict_intent(message)` returns the winning intent (or `None` below the confidence threshold); `respond(message)` calls that, then picks a random reply from `RESPONSES` and fills in `{time}`. Plus an interactive CLI loop.
 - `chatbot/train_test_split.py` — `split()` and `split_by_intent()`: a stratified 80/20 split, seeded for reproducibility. `split_by_intent` divides each intent's examples separately (not the pooled 289) so every intent is represented in both the practice and quiz piles, and combines the three per-intent splits into one practice set and one quiz set.
 - `chatbot/evaluate/evaluate_v02.py` — trains `IntentClassifierEngine` on the practice pile only (from `split_by_intent`), then checks `predict_intent` against the quiz pile — phrases the model never saw during training.
+- `tests/test_logistic_regression.py` and `tests/test_chat_engine.py` — direct unit tests for `LogisticRegression` and `IntentClassifierEngine`, previously only exercised indirectly through the evaluate scripts. Use small, hand-picked, self-contained datasets (not `TRAINING_DATA`) so a bug in the real training data can't mask or be confused with a bug in the classifier itself.
 
 ### How to run it?
 ```
@@ -76,4 +77,8 @@ Also verified directly (not assumed) that the per-intent split is fully reproduc
 Turning text into numbers (bag-of-words) unlocks training — a model can be *fit* to labelled examples instead of hand-written rule by rule. Getting a real accuracy number required two separate fixes: separating "what does the model think this message means" (`predict_intent`) from "what text should I actually say" (`respond`), since reply randomness makes exact-text comparison useless — and, more importantly, actually holding data out of training instead of testing on phrases the model had already memorized. A high accuracy number is only meaningful if the test data was genuinely unseen; "20/20" without checking for that turned out to be worth nothing.
 
 Expanding intents also showed that hand-written training data can silently sabotage itself — reusing a word under the wrong label, or unevenly distributing verbs across intents, both look harmless while writing the data but directly bias what the model learns. Worth checking for this kind of collision explicitly, not just trusting that "more examples" always helps.
+
+Also fixed `_tokenize`, which only lowercased and split on whitespace — punctuation stuck to a word stayed stuck (`"time?"` and `"time"` were different vocabulary entries). Fixed by stripping punctuation from each word's edges after splitting. Verified structurally, not just by re-running the evaluation: vocabulary size dropped and `"time?"` no longer appears in it at all, confirming the merge actually happened — even though it didn't flip any of the current held-out failures, since none of them happened to hinge on a punctuation collision. A fix can be correct and verified without moving the headline number; those are two different questions.
+
+Added direct unit tests for `LogisticRegression` and `IntentClassifierEngine` (`tests/test_logistic_regression.py`, `tests/test_chat_engine.py`) — previously both were only exercised indirectly through the evaluate scripts, so a bug in the math or the wiring would only show up as a vague accuracy dip three layers away, with no way to tell which piece broke. Deliberately used tiny, hand-picked datasets instead of real `TRAINING_DATA`, so these tests check the mechanism in isolation and can't be broken by (or hide) a future data-quality bug like the `"messages"` collision above.
 

@@ -29,7 +29,7 @@ Full narrative of what was tried and why is in [docs/chatbot-evolution.md](docs/
 ```
 chatbot/            # V1 rule-based engine, V2 trained classifier, and evaluation scripts
   rule_based.py       # V1: keyword matching
-  vectorizer.py        # V2: BagOfWords text-to-vector
+  vectorizer.py        # V2: BagOfWords text-to-vector (punctuation-aware tokenizer)
   math_utils.py         # V2: sigmoid, binary cross-entropy
   logistic_regression.py # V2: LogisticRegression, trained by gradient descent
   training_data.py       # V2: labelled training phrases
@@ -40,7 +40,7 @@ chatbot/            # V1 rule-based engine, V2 trained classifier, and evaluatio
 computer_vision/     # placeholder
 vocal/                # placeholder
 local_process/        # placeholder
-tests/                # pytest unit tests
+tests/                # pytest unit tests (23, covering rule_based, vectorizer, math_utils, logistic_regression, chat_engine)
 docs/                 # decision log and learning journal
 ```
 
