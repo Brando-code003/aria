@@ -1,8 +1,8 @@
-# MARLO
+# ARIA
 
-**M**ultimodal **A**I **R**easoning & **L**earning **O**rchestrator
+**A**daptive **R**easoning & **I**ntelligent **A**ssistant
 
-Marlo is a personal project to build a local AI assistant from the ground up, one capability at a time. The long-term goal is a multimodal assistant that can hold a conversation, see (computer vision), listen (voice recognition), and manage local tasks/workspace for productivity — with a reasoning layer tying it together.
+ARIA is a personal project to build a local AI assistant from the ground up, one capability at a time. The long-term goal is a multimodal assistant that can hold a conversation, see (computer vision), listen (voice recognition), and manage local tasks/workspace for productivity — with a reasoning layer tying it together.
 
 This is also a learning project: each module is built in deliberately small, evaluated steps rather than reached for off-the-shelf. The reasoning behind each step is written down as it happens — see [Docs](#docs) below.
 
