@@ -127,3 +127,17 @@ Deliberately used tiny, hand-picked datasets (`[[1,0],[0,1]]`, or six one-word p
 Two mistakes caught while writing these, both instructive: asserted `predict_proba(...) == pytest.approx(0.2, ...)` for an input (`[0, 0]`) the model was never trained on — failed immediately, because `0.2` was a guess, not a computed value; there's no principled "correct" answer for an input with no training signal behind it, so the right assertion was the general `0 < x < 1` range check instead of a specific number. Also nearly asserted `predict_proba(...) == 0` directly — same trap as `sigmoid(-10) == 0.0000454` from weeks ago: sigmoid can get arbitrarily close to `0` or `1` but never exactly reaches either, for any finite input, so exact equality against `0` or `1` will always fail regardless of how well-trained the model is.
 
 Total test count: 23, all passing.
+
+## 2026-08-04 — k-fold cross-validation: the single-split number wasn't a fluke, but it was optimistic
+
+Last of the four planned milestones. The question: is the 100/110 (≈91%) single-split accuracy actually representative of the model, or did that particular random 20% happen to be an easy batch?
+
+**A wrong instinct caught before writing any code:** first thought was "just re-run the split with a different random seed each time." Walked through why that's not the same thing as real cross-validation — re-randomizing the seed each round gives *no guarantee* that every example gets tested. By pure chance, some phrase could end up in the test batch three times across five tries, while another never gets tested at all. Real k-fold shuffles the data *once*, cuts it into K fixed chunks, then rotates which chunk plays "test" — no randomness after the initial shuffle, which is what actually guarantees full, even coverage.
+
+Built `chatbot/cross_validation.py`: `k_fold_split` shuffles each intent's examples once (stratified, same principle as `split_by_intent`) and divides into 5 chunks each; `run_k_fold_cross_validation` runs 5 rounds, each time training on 4 chunks and testing on the 5th, rotating which chunk is held out.
+
+Results: **104/115, 106/114, 99/112, 95/111, 94/110** — average **88.6%**, range **85.5%–93.0%**. The fold sizes sum to exactly 562, confirming every example was tested exactly once, as designed. The original single-split 100/110 (≈90.9%) sits near the *top* of this range, not the middle — so it wasn't a lucky fluke exactly, but it was on the optimistic side. **88.6% is the more honest number to trust from here on**, not 91%.
+
+**Takeaway:** a single train/test split is one sample from a distribution of possible splits, not a fixed truth. Averaging several fixes the "is this a fluke" question the way the original held-out split fixed the "is this memorization" question a few milestones back — same underlying discipline (don't trust one measurement) applied one level deeper.
+
+That closes out all four milestones from the original list: expand intents, fix the tokenizer, add unit tests, add cross-validation.

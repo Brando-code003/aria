@@ -49,6 +49,7 @@ Full derivation of the math (sigmoid, binary cross-entropy, the gradient descent
 - `chatbot/train_test_split.py` — `split()` and `split_by_intent()`: a stratified 80/20 split, seeded for reproducibility. `split_by_intent` divides each intent's examples separately (not the pooled 289) so every intent is represented in both the practice and quiz piles, and combines the three per-intent splits into one practice set and one quiz set.
 - `chatbot/evaluate/evaluate_v02.py` — trains `IntentClassifierEngine` on the practice pile only (from `split_by_intent`), then checks `predict_intent` against the quiz pile — phrases the model never saw during training.
 - `tests/test_logistic_regression.py` and `tests/test_chat_engine.py` — direct unit tests for `LogisticRegression` and `IntentClassifierEngine`, previously only exercised indirectly through the evaluate scripts. Use small, hand-picked, self-contained datasets (not `TRAINING_DATA`) so a bug in the real training data can't mask or be confused with a bug in the classifier itself.
+- `chatbot/cross_validation.py` — `k_fold_split()` and `run_k_fold_cross_validation()`: stratified 5-fold cross-validation. Each intent's examples are shuffled once and divided into 5 chunks; each of the 5 rounds trains on 4 chunks and tests on the 5th, rotating which chunk is held out, so every example is tested exactly once across the 5 rounds — checks whether the single-split accuracy is representative or just a lucky/unlucky draw.
 
 ### How to run it?
 ```
@@ -58,6 +59,7 @@ python3 -m chatbot.chat_engine
 ### How to evaluate it?
 ```
 python3 -m chatbot.evaluate.evaluate_v02
+python3 -m chatbot.cross_validation
 ```
 
 ### Results
@@ -72,6 +74,8 @@ Expanded from 3 intents to 7 (`open_application`, `open_website`, `search_file`,
 Two concrete data-quality bugs found and fixed while adding the new intents, both worth remembering: (1) the word `"messages"` had been used in an `open_website` training example (`"check my messages on facebook"`) *and* was the expected answer for an `open_application` example (`"open messages"`) — the model had genuinely learned that word as evidence for the wrong intent, not just ambiguity. Reworded the `open_website` example to remove the collision. (2) `open_application`'s training data used varied verbs (`launch`, `start`, `run`) while `open_website` leaned heavily on `"open"` — 34 of 84 `open_website` examples start with `"open"` vs. only 15 of 56 `open_application` examples. That imbalance made `"open"` alone a stronger learned signal for `open_website`, biasing ambiguous `"open X"` cases toward the wrong intent when `X` wasn't a recognized word. Added more `"open [app]"` examples to `open_application` to balance the ratio.
 
 Also verified directly (not assumed) that the per-intent split is fully reproducible regardless of what else is in the dataset: running `split_by_intent` on `greeting`'s data alone vs. as part of the full 7-intent dataset produced byte-identical quiz sets. Confirmed that shifts in *which* held-out phrases fail between runs come from the model being retrained with more competing classes, not from the split itself changing.
+
+**5-fold cross-validation** (`chatbot/cross_validation.py`) checked whether the single-split 100/110 was representative or just a lucky draw: **88.6% average, 85.5%–93.0% range** across 5 rotating splits (104/115, 106/114, 99/112, 95/111, 94/110 — the fold sizes sum to exactly 562, confirming every example was tested exactly once, no gaps or duplicates). The single-split number sat near the top of that range rather than the middle — not a fluke, but not fully representative either. 88.6% is the more honest number to trust going forward.
 
 ### Lessons learned
 Turning text into numbers (bag-of-words) unlocks training — a model can be *fit* to labelled examples instead of hand-written rule by rule. Getting a real accuracy number required two separate fixes: separating "what does the model think this message means" (`predict_intent`) from "what text should I actually say" (`respond`), since reply randomness makes exact-text comparison useless — and, more importantly, actually holding data out of training instead of testing on phrases the model had already memorized. A high accuracy number is only meaningful if the test data was genuinely unseen; "20/20" without checking for that turned out to be worth nothing.
