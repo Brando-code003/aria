@@ -23,3 +23,78 @@ Split the evaluator into its own `chatbot/evaluate/` folder and the import broke
 Started `BagOfWords` in `vectorized.py`: `fit()` learns a vocabulary from training documents, `transform()` turns a sentence into a count vector over that vocabulary. This is the first step away from "does the string contain X" and toward representing meaning numerically, which is what V2 needs to do better than V1's 40%.
 
 Haven't wired it into an actual chatbot engine yet or evaluated it — next step.
+
+## 2026-08-03 — V2 becomes a real trained classifier, and how it differs from V1
+
+V1 and V2 solve the same problem — "figure out what the user means" — with two fundamentally different mechanisms. Writing down the contrast while it's fresh, plus every formula V2 depends on.
+
+### V1: deterministic rule matching
+
+`RuleBasedEngine` has no numbers, no training step, no notion of "close enough." Given a message, it lowercases it and checks whether each hand-written keyword is a literal substring. First match wins; no match falls back to a fixed string. There is nothing to learn — the rules are hardcoded once, by me, and never change based on data. Its ceiling is exactly the set of phrasings I thought to enumerate, which is why it capped out at 8/20 (40%) — most greetings and goodbyes in the test set simply don't contain the literal word "hello" or "bye".
+
+### V2: a numeric, trained classifier
+
+V2 (`chatbot/vectorizer.py`, `chatbot/math_utils.py`, `chatbot/logistic_regression.py`, `chatbot/chat_engine.py`) replaces substring matching with three cooperating pieces:
+
+1. **`BagOfWords`** turns text into numbers. `fit()` learns a fixed vocabulary (every unique word across the training phrases, alphabetically indexed); `transform()` turns any sentence into a vector of word counts over that vocabulary. This is what makes the rest of the pipeline possible — you can't do arithmetic on the string `"hey there"`, but you can do arithmetic on `[0, 1, 0, 1, ...]`.
+2. **`LogisticRegression`** is trained per intent (one binary classifier for `greeting`, one for `time`, one for `goodbye` — see `training_data.py`), rather than one fixed rule set. Instead of me writing the rule, gradient descent *finds* the weights from labelled examples.
+3. **`IntentClassifierEngine`** ties them together: vectorize the message, ask every per-intent model for a probability, take the intent with the highest score, and only answer if that score clears a confidence threshold (`0.5` by default) — otherwise fall back to `"I don't understand that yet."`, same fallback spirit as V1.
+
+The core difference: **V1's behavior is fixed at write-time by me; V2's behavior is fixed at train-time by data.** V2 can in principle generalize to phrasings it never saw, because it's reasoning over shared vocabulary and learned weights rather than exact substrings — though it inherits its own new limitation: bag-of-words throws away word order, so it can still be fooled by two sentences using the same words in a very different sense.
+
+### The formulas
+
+**Sigmoid** — squashes any real number into a probability between 0 and 1:
+```
+sigmoid(z) = 1 / (1 + e^-z)
+```
+
+**Weighted sum (`z`)** — the linear combination of feature counts and learned weights, plus a bias term:
+```
+z = (w[0]*x[0] + w[1]*x[1] + ... + w[n]*x[n]) + bias
+```
+This is `compute_z` in `logistic_regression.py`, and it's what gets passed into `sigmoid` to produce a prediction:
+```
+y_pred = sigmoid(z)
+```
+
+**Binary cross-entropy** — how wrong one prediction was, given the true label (`y_true` is `0` or `1`, `y_pred` is the predicted probability):
+```
+loss = -(y_true * log(y_pred) + (1 - y_true) * log(1 - y_pred))
+```
+This is the number `fit()` is implicitly trying to minimize over every training example, every epoch (see `total_loss` in `LogisticRegression.fit`).
+
+**Gradient descent update rule** — how weights and bias move after each training example, using `error = y_pred - y_true` as the direction and size of the mistake:
+```
+error = y_pred - y_true
+
+w[i] = w[i] - learning_rate * error * x[i]     (per feature i)
+bias = bias - learning_rate * error
+```
+Worked through with actual numbers, for one training example (`x = [1, 0]`, `w = [0.2, -0.1]`, `bias = 0.05`, `y_true = 1`, `learning_rate = 0.1`):
+```
+z      = 0.2*1 + (-0.1)*0 + 0.05        = 0.25
+y_pred = sigmoid(0.25)                  ≈ 0.5622
+error  = 0.5622 - 1                     = -0.4378
+
+w[0]   = 0.2   - 0.1 * (-0.4378) * 1    ≈ 0.24378
+w[1]   = -0.1  - 0.1 * (-0.4378) * 0    = -0.1        (unchanged: x[1] was 0)
+bias   = 0.05  - 0.1 * (-0.4378)        ≈ 0.09378
+```
+The model predicted `0.56` for something that should have been `1`, so `error` is negative, which pushes every weight *up* — but only for features actually present in the message (`x[i] != 0`). `w[1]` doesn't move at all, because that word wasn't in this particular training example: no evidence, no update.
+
+**Takeaway:** V1 is "does the string contain X". V2 is "how much does the presence of each known word push the probability of each intent up or down, learned from examples rather than guessed by hand." Not yet evaluated with a fixed test set the way V1 was (see `evaluate_v01.py`) — that's the natural next step, so V2's actual accuracy is still an open question rather than a measured one.
+
+## 2026-08-04 — V2's "100%" was fake, and what a real held-out test looks like
+
+Built `evaluate_v02.py` reusing the same 20 phrases from `evaluate_v01.py`, just relabelled with expected intent instead of expected reply text. Got 20/20 (100%). Should have been suspicious immediately — nothing is ever *that* clean.
+
+Checked it properly instead of trusting the number: of those 20 "test" phrases, 10 were exact string matches already sitting in `TRAINING_DATA` (`"hey there"`, `"good morning"`, `"yo"`, `"nice to see you"`, `"what time is it"`, and five more), and the other 10 differed from a training phrase only by punctuation or one extra word. Zero of the 20 were genuinely novel. The classifier wasn't generalizing — it was being quizzed on sentences it had already memorized during training. 100% accuracy on your own training data is close to guaranteed for a model trained to near-zero loss; it says nothing about how it handles anything new.
+
+**Takeaway:** an accuracy number is only meaningful if the test data was never seen during training. It's easy to accidentally violate this — I didn't deliberately reuse training phrases, I just wrote a "test set" without checking it against training data first, and the overlap crept in unnoticed.
+
+**The fix — an actual train/test split:** built `chatbot/train_test_split.py`. `split()` takes one list of `(phrase, intent)` pairs and a seed, and randomly holds out 20% of it (`random.sample`, seeded for reproducibility) as a "quiz pile," returning the rest as a "practice pile." `split_by_intent()` calls `split()` separately for each of the three intents (not on the pooled 289 examples at once) and combines the results — this is a **stratified split**: doing it per-intent guarantees every intent shows up in both piles, instead of risking an unlucky pooled-random draw that skips an intent entirely. Verified programmatically: 232 practice + 57 quiz = 289 (nothing lost), zero overlap between the two piles.
+
+Re-ran evaluation training only on the practice pile, testing only on the quiz pile: **54/57 (≈95%)**. Lower than the fake 100%, but real — three genuine failures to learn from (`"I need to leave"` and `"how have you been"` scored below the confidence threshold and returned `None`; `"evening"` was misclassified as `goodbye`).
+
+**Also learned along the way:** `random.sample(population, k)` needs an explicit count `k` — it doesn't give you a count back, it gives you the picked items directly, so "how many to pick" has to be computed separately (`len(examples) * 20 // 100`, using integer division so `random.sample` gets an `int`, not a `float`). And `k`-fold cross-validation (repeating the whole split-train-evaluate cycle multiple times and averaging the scores) is a stronger check than a single split, since one split can still be lucky or unlucky — worth doing later, not needed to get today's honest baseline.

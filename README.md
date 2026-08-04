@@ -20,16 +20,22 @@ Only the **chatbot** module is under active development right now. Everything el
 ### Chatbot progress
 
 - **V1 — rule-based** (`chatbot/rule_based.py`): keyword matching against a hand-written `{keyword: reply}` dict, first match wins. Evaluated at 8/20 (40%) accuracy on a fixed test set — see `chatbot/evaluate/evaluate_v01.py`. Fails on phrasing that doesn't literally contain the keyword (e.g. "yo", "see you later").
-- **V2 — vectorized (in progress)** (`chatbot/vectorizer.py`): a `BagOfWords` class that turns text into count vectors over a learned vocabulary. Not yet wired into a chat engine or evaluated.
+- **V2 — trained classifier** (`chatbot/chat_engine.py`): a `BagOfWords` vectorizer (`chatbot/vectorizer.py`) feeds one `LogisticRegression` binary classifier per intent (`chatbot/logistic_regression.py`), trained by gradient descent on labelled examples (`chatbot/training_data.py`, 289 examples), with varied replies per intent (`chatbot/responses.py`). Evaluated at 54/57 (≈95%) on a genuinely held-out split — `chatbot/train_test_split.py` stratifies the data into an 80/20 practice/quiz split per intent (seeded, zero overlap verified), so the quiz phrases are never seen during training. An earlier version of this evaluation scored 100%, but the "test" phrases turned out to overlap almost entirely with training data — see [docs/learning-journal.md](docs/learning-journal.md).
 
 Full narrative of what was tried and why is in [docs/chatbot-evolution.md](docs/chatbot-evolution.md).
 
 ## Project structure
 
 ```
-chatbot/            # V1 rule-based engine, V2 vectorizer, and evaluation scripts
-  rule_based.py
-  vectorizer.py
+chatbot/            # V1 rule-based engine, V2 trained classifier, and evaluation scripts
+  rule_based.py       # V1: keyword matching
+  vectorizer.py        # V2: BagOfWords text-to-vector
+  math_utils.py         # V2: sigmoid, binary cross-entropy
+  logistic_regression.py # V2: LogisticRegression, trained by gradient descent
+  training_data.py       # V2: labelled training phrases
+  responses.py            # V2: varied reply phrasings per intent
+  chat_engine.py           # V2: IntentClassifierEngine, wires it all together
+  train_test_split.py      # V2: stratified 80/20 split for honest evaluation
   evaluate/
 computer_vision/     # placeholder
 vocal/                # placeholder
@@ -47,10 +53,17 @@ cd chatbot
 python3 rule_based.py
 ```
 
+Trained classifier (V2), interactive:
+
+```
+python3 -m chatbot.chat_engine
+```
+
 ## How to evaluate it
 
 ```
 python3 -m chatbot.evaluate.evaluate_v01
+python3 -m chatbot.evaluate.evaluate_v02
 ```
 
 ## How to test it
