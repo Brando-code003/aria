@@ -1,9 +1,12 @@
 """K-fold cross-validation: check whether the held-out accuracy is stable, not a lucky split."""
 import random
+from collections.abc import Callable
 
 from chatbot.chat_engine import IntentClassifierEngine
 from chatbot.responses import RESPONSES
+from chatbot.tfidf_vectorizer import TfidfVectorizer
 from chatbot.training_data import TRAINING_DATA
+from chatbot.vectorizer import BagOfWords
 
 
 def k_fold_split(examples: list[tuple[str, str]], k: int, seed: int) -> list[tuple[list, list]]:
@@ -36,8 +39,17 @@ def k_fold_split(examples: list[tuple[str, str]], k: int, seed: int) -> list[tup
     return folds
 
 
-def run_k_fold_cross_validation(examples: list[tuple[str, str]], k: int, seed: int) -> list[float]:
-    """Train and evaluate k times, once per fold, and report accuracy for each."""
+def run_k_fold_cross_validation(
+    examples: list[tuple[str, str]],
+    k: int,
+    seed: int,
+    vectorizer_factory: Callable[[], BagOfWords | TfidfVectorizer] = BagOfWords,
+) -> list[float]:
+    """Train and evaluate k times, once per fold, and report accuracy for each.
+
+    vectorizer_factory is called once per fold to build a fresh, untrained
+    vectorizer (BagOfWords or TfidfVectorizer), so each fold starts clean.
+    """
     folds = k_fold_split(examples, k, seed)
     accuracies = []
 
@@ -45,7 +57,7 @@ def run_k_fold_cross_validation(examples: list[tuple[str, str]], k: int, seed: i
         phrases = [phrase for phrase, intent in train]
         intents = [intent for phrase, intent in train]
 
-        engine = IntentClassifierEngine(replies=RESPONSES)
+        engine = IntentClassifierEngine(replies=RESPONSES, vectorizer=vectorizer_factory())
         engine.fit(phrases, intents)
 
         correct = sum(
@@ -62,4 +74,8 @@ def run_k_fold_cross_validation(examples: list[tuple[str, str]], k: int, seed: i
 
 
 if __name__ == "__main__":
-    run_k_fold_cross_validation(TRAINING_DATA, k=5, seed=42)
+    print("=== BagOfWords ===")
+    run_k_fold_cross_validation(TRAINING_DATA, k=5, seed=42, vectorizer_factory=BagOfWords)
+
+    print("\n=== TfidfVectorizer ===")
+    run_k_fold_cross_validation(TRAINING_DATA, k=5, seed=42, vectorizer_factory=TfidfVectorizer)

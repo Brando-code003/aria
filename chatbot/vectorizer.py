@@ -20,12 +20,12 @@ class BagOfWords:
 
         }
     
-    def transform(self, document: str) -> list[int]:
+    def transform(self, document: str) -> list[float]:
         """Convert one document into a count vector over the learned vocabulary.
-        
+
         Words absent from the vocabulary ignored
         """
-        vector = [0] * len(self._vocabulary)
+        vector = [0.0] * len(self._vocabulary)
         for word in self._tokenize(document):
             index = self._vocabulary.get(word)
             if index is not None:

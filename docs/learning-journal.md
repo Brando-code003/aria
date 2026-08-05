@@ -141,3 +141,20 @@ Results: **104/115, 106/114, 99/112, 95/111, 94/110** — average **88.6%**, ran
 **Takeaway:** a single train/test split is one sample from a distribution of possible splits, not a fixed truth. Averaging several fixes the "is this a fluke" question the way the original held-out split fixed the "is this memorization" question a few milestones back — same underlying discipline (don't trust one measurement) applied one level deeper.
 
 That closes out all four milestones from the original list: expand intents, fix the tokenizer, add unit tests, add cross-validation.
+
+## 2026-08-04 — TF-IDF: a single split said "clear win," cross-validation said "no real difference"
+
+Next step on the roadmap after bag-of-words. Built `chatbot/tfidf_vectorizer.py`: `TfidfVectorizer`, same `fit`/`transform` shape as `BagOfWords`, but `transform` weights each word's count by its idf (`log(total_documents / documents_containing_word)`) instead of returning a raw count — rare words end up weighted more heavily than common ones.
+
+To actually compare it against `BagOfWords` fairly, `IntentClassifierEngine` needed a real change: it used to hardcode `self._vectorizer = BagOfWords()` inside `__init__`, so there was no way to swap it. Added a `vectorizer` constructor parameter (defaulting to `BagOfWords()`, so nothing existing broke) — standard dependency injection, and a good concrete example of *why* that pattern exists: without it, comparing two implementations means editing source code and re-running, not just passing a different argument. Also had to widen `LogisticRegression`'s type hints from `list[int]` to `list[float]`, since `TfidfVectorizer.transform` returns weighted floats while `BagOfWords.transform` returned plain counts — `mypy --strict` caught the mismatch immediately once both vectorizers could reach the same classifier.
+
+**First comparison, one held-out split:** `TfidfVectorizer` 104/110 (94.5%) vs. `BagOfWords` 100/110 (90.9%) — looked like a clear win, a real 3.6-point improvement.
+
+**Then ran the same comparison through full 5-fold cross-validation** — and it reversed:
+```
+BagOfWords:      88.6% average (85.5%-93.0% range)
+TfidfVectorizer: 87.4% average (83.5%-91.2% range)
+```
+TF-IDF does not actually improve on plain bag-of-words here — if anything it's marginally worse, well within the two models' overlapping noise ranges. The single-split "win" was a lucky draw for TF-IDF (or unlucky for BagOfWords), not a real, reproducible effect.
+
+**Takeaway:** this is the single-split-vs-cross-validation lesson from the k-fold milestone, just caught live instead of hypothetically — a rigorous check didn't just confirm a number was in-range this time, it actually *reversed* a conclusion that looked solid on the surface. A plausible reason TF-IDF didn't help here: the training phrases are short, so a word rarely repeats within one phrase — TF-IDF's main real lever on this data is down-weighting common words like `"open"`, which helps some cases and hurts others in a way that roughly cancels out. Decision: keep `BagOfWords` as the default vectorizer; `TfidfVectorizer` stays in the codebase as a working, tested, fairly-measured alternative, not a replacement — exactly the "preserve the comparison, don't silently swap" approach this was built to support in the first place.

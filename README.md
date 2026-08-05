@@ -21,6 +21,7 @@ Only the **chatbot** module is under active development right now. Everything el
 
 - **V1 — rule-based** (`chatbot/rule_based.py`): keyword matching against a hand-written `{keyword: reply}` dict, first match wins. Evaluated at 8/20 (40%) accuracy on a fixed test set — see `chatbot/evaluate/evaluate_v01.py`. Fails on phrasing that doesn't literally contain the keyword (e.g. "yo", "see you later").
 - **V2 — trained classifier** (`chatbot/chat_engine.py`): a `BagOfWords` vectorizer (`chatbot/vectorizer.py`) feeds one `LogisticRegression` binary classifier per intent (`chatbot/logistic_regression.py`), trained by gradient descent on labelled examples (`chatbot/training_data.py`, 562 examples across 7 intents: `greeting`, `time`, `goodbye`, `open_application`, `open_website`, `search_file`, `system_information`), with varied replies per intent (`chatbot/responses.py`). A single held-out split scored 100/110 (≈91%); 5-fold stratified cross-validation (`chatbot/cross_validation.py`) gives a more honest **88.6% average (85.5%–93.0% range)** across 5 rotating splits — the single-split number turned out to sit near the optimistic end of that range, not a lucky fluke but not fully representative either. An even earlier version of this evaluation scored a fake 100%, from test phrases that overlapped almost entirely with training data — see [docs/learning-journal.md](docs/learning-journal.md).
+- **TF-IDF experiment** (`chatbot/tfidf_vectorizer.py`): a swappable alternative to `BagOfWords`, weighting words by rarity instead of raw counts. A single split suggested a clear improvement (94.5% vs. 90.9%); 5-fold cross-validation reversed that — **87.4% average vs. BagOfWords' 88.6%**, no real difference. `BagOfWords` remains the default; `TfidfVectorizer` stays in the codebase as a measured, not-adopted alternative.
 
 Full narrative of what was tried and why is in [docs/chatbot-evolution.md](docs/chatbot-evolution.md).
 
@@ -37,6 +38,7 @@ chatbot/            # V1 rule-based engine, V2 trained classifier, and evaluatio
   chat_engine.py           # V2: IntentClassifierEngine, wires it all together
   train_test_split.py      # V2: stratified 80/20 split for honest evaluation
   cross_validation.py       # V2: stratified 5-fold cross-validation
+  tfidf_vectorizer.py        # V2: TF-IDF alternative to BagOfWords (measured, not adopted)
   evaluate/
 computer_vision/     # placeholder
 vocal/                # placeholder

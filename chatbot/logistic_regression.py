@@ -13,18 +13,18 @@ class LogisticRegression:
         self._weights: list[float] = []
         self._bias = 0.0
 
-    def _compute_z(self, x: list[int]) -> float:
+    def _compute_z(self, x: list[float]) -> float:
         """Return the weighted sum of features plus bias."""
         total = self._bias
         for i in range(len(x)):
             total += self._weights[i] * x[i]
         return total
 
-    def predict_proba(self, x: list[int]) -> float:
+    def predict_proba(self, x: list[float]) -> float:
         """Return the predicted probability that x belongs to class 1."""
         return sigmoid(self._compute_z(x))
 
-    def fit(self, vectors: list[list[int]], labels: list[int]) -> None:
+    def fit(self, vectors: list[list[float]], labels: list[int]) -> None:
         """Learn weights from labelled training vectors.
 
         Args:
